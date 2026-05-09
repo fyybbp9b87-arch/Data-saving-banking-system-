@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UMN Bank</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    background:#000;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.header{
+    background:#8B0000;
+    padding:30px 15px;
+    text-align:center;
+}
+
+.header h1{
+    font-size:34px;
+    margin:0;
+}
+
+.header p{
+    font-size:16px;
+    margin-top:12px;
+}
+
+.container{
+    padding:15px;
+}
+
+.card{
+    background:#111;
+    border:3px solid #00aa44;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:25px;
+}
+
+.card h2{
+    font-size:28px;
+    margin-bottom:20px;
+}
+
+select,input{
+    width:100%;
+    padding:16px;
+    margin-bottom:15px;
+    background:#222;
+    border:none;
+    border-radius:14px;
+    color:white;
+    font-size:20px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:16px;
+    background:#0a9f3f;
+    border:none;
+    border-radius:14px;
+    color:white;
+    font-size:24px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:14px;
+    border-bottom:1px solid #333;
+    font-size:18px;
+    text-align:left;
+}
+
+th{
+    background:#1a1a1a;
+}
+
+@media(max-width:600px){
+    .header h1{
+        font-size:28px;
+    }
+
+    .card h2{
+        font-size:24px;
+    }
+
+    select,input,button{
+        font-size:18px;
+    }
+
+    th,td{
+        font-size:16px;
+        padding:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🏦 UNITED MELON NATIONS BANK</h1>
+    <p>Infinite Crowns • Infinite Seeds • Live Transfers</p>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>Transfer Seeds</h2>
+
+<select id="seedFrom"></select>
+<select id="seedTo"></select>
+
+<input type="number" id="seedAmount" placeholder="Seeds Amount">
+
+<button onclick="sendSeeds()">Send Seeds</button>
+</div>
+
+<div class="card">
+<h2>Transfer Crowns</h2>
+
+<select id="crownFrom"></select>
+<select id="crownTo"></select>
+
+<input type="number" id="crownAmount" placeholder="Crowns Amount">
+
+<button onclick="sendCrowns()">Send Crowns</button>
+</div>
+
+<div class="card">
+<h2>Citizen Accounts</h2>
+
+<table>
+<thead>
+<tr>
+<th>Citizen</th>
+<th>Seeds</th>
+<th>Crowns</th>
+</tr>
+</thead>
+
+<tbody id="accounts"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+let citizens = JSON.parse(localStorage.getItem("umnCitizens")) || {
+    "Keng Macsen": { seeds: "Infinity", crowns: "Infinity" },
+    "James Forrester": { seeds: 0, crowns: 0 },
+    "Baxter Piper": { seeds: 0, crowns: 0 },
+    "Jonah Tabner": { seeds: 0, crowns: 0 },
+    "Zachery Warral": { seeds: 0, crowns: 0 },
+    "Elliot Davies": { seeds: 0, crowns: 0 }
+};
+
+function saveData(){
+    localStorage.setItem("umnCitizens", JSON.stringify(citizens));
+}
+
+function populateSelects(){
+    const selects = [
+        seedFrom, seedTo, crownFrom, crownTo
+    ];
+
+    selects.forEach(select => {
+        select.innerHTML = "";
+
+        Object.keys(citizens).forEach(name => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            select.appendChild(option);
+        });
+    });
+}
+
+function displayValue(value){
+    return value === "Infinity" ? "∞ Infinite" : value;
+}
+
+function renderAccounts(){
+    accounts.innerHTML = "";
+
+    Object.entries(citizens).forEach(([name,data]) => {
+        accounts.innerHTML += `
+        <tr>
+            <td>${name}</td>
+            <td>🌱 ${displayValue(data.seeds)}</td>
+            <td>👑 ${displayValue(data.crowns)}</td>
+        </tr>
+        `;
+    });
+}
+
+function sendSeeds(){
+    const from = seedFrom.value;
+    const to = seedTo.value;
+    const amount = Number(seedAmount.value);
+
+    if(citizens[from].seeds !== "Infinity"){
+        citizens[from].seeds -= amount;
+    }
+
+    if(citizens[to].seeds !== "Infinity"){
+        citizens[to].seeds += amount;
+    }
+
+    saveData();
+    renderAccounts();
+}
+
+function sendCrowns(){
+    const from = crownFrom.value;
+    const to = crownTo.value;
+    const amount = Number(crownAmount.value);
+
+    if(citizens[from].crowns !== "Infinity"){
+        citizens[from].crowns -= amount;
+    }
+
+    if(citizens[to].crowns !== "Infinity"){
+        citizens[to].crowns += amount;
+    }
+
+    saveData();
+    renderAccounts();
+}
+
+populateSelects();
+renderAccounts();
+</script>
+
+</body>
+</html>
